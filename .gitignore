@@ -1,0 +1,11 @@
+# macOS resource forks
+._*
+
+# Original unsharded GGUFs (only sharded parts belong in the repo)
+*.gguf
+
+# Round-trip verification files
+roundtrip.gguf
+
+# Sharded model parts (attached to GitHub Releases, never committed to git)
+*.part-*
