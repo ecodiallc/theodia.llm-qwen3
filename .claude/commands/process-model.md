@@ -138,6 +138,8 @@ This is `totalSizeBytes` — the sum of every part, **not** the size of the part
 
 If `manifest.json` does not exist, create it. If it does and its `id` matches the new release, update in place (preserve `id`); if `id` is different, the developer is shipping a new model — confirm before overwriting.
 
+`parts` stores the **asset name as it will live on the GitHub Release** (e.g. `part-001`), not the on-disk `dist/<id>/part-001` path. GitHub flattens uploads, so the on-disk prefix is dropped on the way to the Release. The app reads each entry verbatim and uses it as the download URL suffix — including any prefix would 404.
+
 Fields:
 
 ```json
@@ -148,7 +150,7 @@ Fields:
   "releaseOwner": "<releaseOwner>",
   "releaseRepo": "<releaseRepo>",
   "releaseTag": "<releaseTag>",
-  "parts": ["dist/<id>/part-001", "dist/<id>/part-002", "..."],
+  "parts": ["part-001", "part-002", "..."],
   "totalSizeBytes": <sum>,
   "sha256": "<hex hash>",
   "sourceUrl": "<sourceUrl>",
@@ -158,7 +160,7 @@ Fields:
 
 Notes:
 
-- `parts` must be every part, in concatenation order, exactly as named on disk.
+- `parts` must be every part, in concatenation order, with the asset name as it will appear on the Release (basename only).
 - `totalSizeBytes` is the **sum** of part sizes — verify with `ls -l dist/<id>/part-* | awk`.
 - `sha256` is the hash of the **concatenated** file, same as the original `.gguf`. Not the hash of individual parts.
 - `sourceUrl` is required. `sourceHash` is optional — if absent, **omit the field** (do not write `""`).
@@ -268,7 +270,7 @@ Print, in plain text:
 2. Open GitHub → Releases → **Draft a new release** with tag `<releaseTag>`.
 3. Title: `<displayName>`.
 4. Body: paste the contents of `RELEASE-NOTES.md` (printed above).
-5. **Attach every `dist/<id>/part-NNN` file** as a release asset. This is the critical step — the app downloads from the Release, not from git.
+5. **Attach every `dist/<id>/part-NNN` file** as a release asset. This is the critical step — the app downloads from the Release, not from git. GitHub will store the assets flat as `part-001`, `part-002`, etc., which is what `manifest.json`'s `parts[]` lists.
 6. After publishing, run the `verify` skill to spot-check the release is reachable.
 
 ## Semver guidance (mention if it's a re-release of an existing `id`)

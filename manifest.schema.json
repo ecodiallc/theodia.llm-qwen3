@@ -55,11 +55,11 @@
     },
     "parts": {
       "type": "array",
-      "description": "Every part in strict concatenation order. Paths are relative to the repo root.",
+      "description": "Every part in strict concatenation order. Names match the asset names attached to the GitHub Release — GitHub flattens uploads, so the on-disk dist/<id>/path is NOT preserved. Bare 'part-NNN' is the common case.",
       "minItems": 1,
       "items": {
         "type": "string",
-        "pattern": "^[\\w./-]+/part-\\d{3,}$"
+        "pattern": "^[\\w./-]*part-\\d{3,}$"
       },
       "uniqueItems": true
     },

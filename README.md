@@ -58,7 +58,7 @@ scripts/release.sh \
 A single tag like `v1.0.0` on this repo whose GitHub Release contains:
 
 1. A `manifest.json` committed in this repo describing the model.
-2. N part files (`dist/<id>/part-001`, `dist/<id>/part-002`, …) attached to the Release as assets.
+2. N part files uploaded from `dist/<id>/part-001`, `dist/<id>/part-002`, … on disk. GitHub flattens uploads, so the assets are stored at the root of the Release as `part-001`, `part-002`, … — and that flat name is what `manifest.json`'s `parts[]` lists. The app reads each entry verbatim and uses it as the download URL suffix.
 
 The Theodia app reads the manifest, downloads the parts in order, concatenates them, and verifies the resulting `.gguf` against `manifest.json`'s `sha256`.
 
@@ -73,7 +73,8 @@ The Theodia app reads the manifest, downloads the parts in order, concatenates t
                                                       ↓
                        commit manifest.json to main → tag vX.Y.Z → push
                                                       ↓
-                              attach the dist/<id>/part-NNN files to the GitHub Release
+                          attach dist/<id>/part-NNN files to the GitHub Release
+                            (GitHub stores them flat as part-001, part-002, …)
                                                       ↓
                           [Theodia app] downloads parts in order, concatenates,
                                        verifies sha256, loads the .gguf
@@ -126,6 +127,8 @@ done
 
 You should end up with `dist/qwen3-1.7b-q8/part-001`, `dist/qwen3-1.7b-q8/part-002`, …
 
+The on-disk names have a `dist/<id>/` prefix, but the manifest stores just `part-001`, `part-002`, … — that's the asset name GitHub uses once the upload is flattened. Putting a `dist/<id>/` prefix in the manifest produces 404s on download.
+
 ### 3. Verify the round-trip
 
 The app will concatenate these parts back into the original file. Confirm locally that they reassemble identically before you upload anything:
@@ -161,8 +164,8 @@ Create `manifest.json` at the repo root:
   "releaseRepo": "theodia.llm-qwen",
   "releaseTag": "v1.0.0",
   "parts": [
-    "dist/qwen3-1.7b-q8/part-001",
-    "dist/qwen3-1.7b-q8/part-002"
+    "part-001",
+    "part-002"
   ],
   "totalSizeBytes": 1834426016,
   "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
@@ -183,7 +186,7 @@ Create `manifest.json` at the repo root:
 | `releaseOwner` | GitHub org/user that owns the release repo (e.g. `ecodiallc`). |
 | `releaseRepo` | This repo's name on GitHub. |
 | `releaseTag` | Semver with a `v` prefix, matching the git tag you push. |
-| `parts` | **Every** part, in **strict concatenation order**. Paths are relative to the repo root (e.g. `dist/<id>/part-001`). The app reads this array in order. |
+| `parts` | **Every** part, in **strict concatenation order**. Each entry is the asset name as stored on the GitHub Release (e.g. `part-001`). GitHub flattens uploads, so the on-disk `dist/<id>/` prefix is dropped on the way to the Release and must NOT appear here — the app uses each entry verbatim as a download URL suffix. |
 | `totalSizeBytes` | The **sum of every part's byte size**, not the size of any individual file. This drives the download progress bar. |
 | `sha256` | Hash of the concatenated file, not of any individual part. Omit the field if unset. |
 | `sourceUrl` | URL the original GGUF was downloaded from (Hugging Face model page). Required. |

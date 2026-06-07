@@ -159,7 +159,14 @@ roundtrip_hash=$(shasum -a 256 roundtrip.gguf | awk '{print $1}')
 [[ "$original_hash" == "$roundtrip_hash" ]] || die "round-trip hash mismatch: $original_hash vs $roundtrip_hash"
 
 # --- Build parts array and totalSizeBytes ---
-mapfile -t parts < <(ls "dist/$id/part-"* | sort)
+# parts[] stores asset names (basename only), not the on-disk dist/<id>/ path.
+# GitHub flattens uploads, so the asset name on the Release is just part-NNN.
+# Use a while-read loop (not `mapfile`, which is bash 4+) so the script runs on
+# macOS's stock bash 3.2 as well.
+parts=()
+while IFS= read -r f; do
+  parts+=("$(basename "$f")")
+done < <(ls "dist/$id/part-"* | sort)
 parts_json=$(printf '%s\n' "${parts[@]}" | jq -R . | jq -s .)
 total_size_bytes=$(ls -l "dist/$id/part-"* | awk '{sum += $5} END {print sum}')
 
