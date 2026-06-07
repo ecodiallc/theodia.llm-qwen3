@@ -249,7 +249,7 @@ rm <path-to-model.gguf> roundtrip.gguf
 
 ### 11. Commit and tag
 
-Do **not** commit anything under `dist/`. `.gitignore` already excludes `*.part-*`. Only commit `manifest.json` and `RELEASE-NOTES.md`:
+Do **not** commit anything under `dist/`. `.gitignore` already excludes `**/part-*` (matches `dist/<id>/part-NNN` in any subdirectory). Only commit `manifest.json` and `RELEASE-NOTES.md`:
 
 ```bash
 git add manifest.json RELEASE-NOTES.md
@@ -283,7 +283,7 @@ Print, in plain text:
 - `parts` order in `manifest.json` must match concatenation order. The cross-check in step 8b enforces this.
 - `totalSizeBytes` must be the sum of part sizes — not a single part, not the array length.
 - `sha256` is the hash of the concatenated file, same as the original `.gguf`. The reverify in step 8c enforces this.
-- Never commit anything under `dist/` or any `*.part-*` file. `.gitignore` excludes them. Don't force-add.
+- Never commit anything under `dist/` or any `**/part-*` file. `.gitignore` excludes them. Don't force-add.
 - If the round-trip verification fails, abort and clean up. Do not publish a broken release.
 - If any preflight check fails, abort. Do not start step 2.
 - The dry-run summary must get a `yes` before step 3.

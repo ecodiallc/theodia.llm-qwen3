@@ -7,5 +7,6 @@
 # Round-trip verification files
 roundtrip.gguf
 
-# Sharded model parts (attached to GitHub Releases, never committed to git)
-*.part-*
+# Sharded model parts (attached to GitHub Releases, never committed to git).
+# Matched in any directory because parts now live under dist/<id>/.
+**/part-*

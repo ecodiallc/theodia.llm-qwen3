@@ -33,6 +33,6 @@ See `manifest.schema.json` for the authoritative schema. Required fields: `id`, 
 
 ## Storage limits to remember
 
-- GitHub rejects git blobs > 100 MB — `*.part-*` is in `.gitignore`, so the parts are never staged. Even if you force-added them, GitHub would reject them.
+- GitHub rejects git blobs > 100 MB — `**/part-*` is in `.gitignore` (matches `dist/<id>/part-NNN` in any subdirectory), so the parts are never staged. Even if you force-added them, GitHub would reject them.
 - GitHub Releases soft cap: ~2 GB per asset on free/org plans. Split into more parts if needed.
 - Unauthenticated downloads are throttled at 60 requests/hour/IP. The app can use a GitHub PAT (Settings → Resources) to raise the limit to 5,000/hour.

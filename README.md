@@ -195,7 +195,7 @@ After the round-trip verifies, delete the original `.gguf` and `roundtrip.gguf` 
 
 ### 7. Commit the manifest and tag the release
 
-**Do not commit anything under `dist/`.** `.gitignore` excludes `*.part-*` (which matches `dist/<id>/part-001`), and even if you force-added them, GitHub rejects git blobs > 100 MB. Only commit `manifest.json` and `RELEASE-NOTES.md`:
+**Do not commit anything under `dist/`.** `.gitignore` excludes `**/part-*` (which matches `dist/<id>/part-001` and friends), and even if you force-added them, GitHub rejects git blobs > 100 MB. Only commit `manifest.json` and `RELEASE-NOTES.md`:
 
 ```bash
 git add manifest.json RELEASE-NOTES.md
@@ -238,6 +238,6 @@ On GitHub: **Releases → Draft a new release**.
 - `manifest.schema.json` — JSON Schema for `manifest.json`. Validated automatically by `/process-model` and `scripts/release.sh` after every write.
 - `scripts/release.sh` — non-interactive shell wrapper around the same flow (for re-runs from a clean clone).
 - `.claude/commands/process-model.md` — the `/process-model` skill that drives the flow from Claude Code.
-- `.gitignore` — excludes the unsharded `.gguf`, the round-trip verification file, and macOS resource forks. Also matches `*.part-*` (covers `dist/<id>/part-001`, etc.).
+- `.gitignore` — excludes the unsharded `.gguf`, the round-trip verification file, and macOS resource forks. Also matches `**/part-*` (covers `dist/<id>/part-001`, etc.).
 
 Everything else (the part files) lives on the GitHub Release, not in git.
