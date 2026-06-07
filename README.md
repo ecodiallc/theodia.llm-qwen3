@@ -1,6 +1,6 @@
-# Theodia LLM Models
+# Theodia LLM Model
 
-This repo distributes Bible-specialized GGUF models as **GitHub Release assets** for the [Theodia mobile app](https://theodia.app). Models are not committed as git blobs — they are sharded into parts, attached to a tagged GitHub Release, and the app downloads them by combining the manifest in this repo with the release assets on GitHub.
+This repo distributes Bible-specialized GGUF model as **GitHub Release assets** for the [Theodia mobile app](https://theodia.app). Models are not committed as git blobs — they are sharded into parts, attached to a tagged GitHub Release, and the app downloads them by combining the manifest in this repo with the release assets on GitHub.
 
 There is no source code, no build system, and no test suite. The tracked files are `README.md` (this file), `manifest.json`, `manifest.schema.json`, and `.gitignore`. Everything large is in Releases.
 
@@ -204,7 +204,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-**Semver meaning for models:**
+**Semver meaning for model:**
 
 - **Major** (`v1 → v2`) — new tokenizer, chat template, or training run; incompatible with previous app versions.
 - **Minor** (`v1.0 → v1.1`) — revised weights / vocabulary; the app will re-download.
