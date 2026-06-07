@@ -8,6 +8,51 @@ There is no source code, no build system, and no test suite. The tracked files a
 
 ---
 
+## TL;DR — set up a new LLM release from start to finish
+
+**Before you start:** clone this repo, put your downloaded `.gguf` somewhere on disk, and have a GitHub account that can push to the org you'll release under (default `ecodiallc`). The full reference for each step is below this section.
+
+```bash
+# 1. Create the GitHub repo (one-time, do this from github.com or `gh`)
+gh repo create ecodiallc/theodia.llm-<your-model> --public --description "Bible-specialized LLMs for Theodia"
+
+# 2. Clone it locally and copy the bootstrap files in
+gh repo clone ecodiallc/theodia.llm-<your-model>
+cd theodia.llm-<your-model>
+# (commit README.md, manifest.schema.json, scripts/, .claude/, .gitignore
+#  from this template repo into your new one)
+
+# 3. Open Claude Code in this directory and run the skill
+claude
+> /process-model https://huggingface.co/<org>/<model>-GGUF /path/to/your.gguf
+```
+
+The skill will:
+
+- Suggest an `id` and `displayName` (you confirm).
+- Show a dry-run summary and wait for `yes`.
+- Shard the `.gguf` into `dist/<id>/`, verify the round-trip, compute `sha256` and `totalSizeBytes`.
+- Write `manifest.json` and validate it against `manifest.schema.json`.
+- Cross-check that `parts[]` matches the files on disk, and re-verify the `sha256`.
+- Write `RELEASE-NOTES.md` (a paste-ready body for the GitHub Release).
+- Commit, tag, and (after asking) push.
+
+**What the skill does NOT do** (you do these by hand):
+
+1. **Create the GitHub repo** — the skill can't create remote resources. Use `gh repo create` (see step 1 above) or the GitHub web UI. The skill's preflight runs `git init` if you forgot to clone first, but creating the GitHub remote is on you.
+2. **Add the `origin` remote** — if you cloned an existing repo this is already done. If you used `git init` from the skill, the skill will prompt for `owner/repo` and offer to add the remote.
+3. **Create the GitHub Release** — the skill commits and pushes the tag, but the Release itself (with the part files attached as assets) is created on github.com. Open the URL the skill prints, paste the contents of `RELEASE-NOTES.md` into the body, drag every `dist/<id>/part-NNN` file into the assets box, and publish.
+
+**If you'd rather not use Claude Code**, `scripts/release.sh` does the same flow from a plain shell:
+
+```bash
+scripts/release.sh \
+  https://huggingface.co/<org>/<model>-GGUF \
+  /path/to/your.gguf
+```
+
+---
+
 ## What you'll produce
 
 A single tag like `v1.0.0` on this repo whose GitHub Release contains:
